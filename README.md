@@ -1,52 +1,60 @@
-# 🌐 ThoughtSphere (Full-Stack React + Java JDBC + MySQL)
+# ThoughtSphere (Java + JDBC + MySQL)
 
-A complete **Full-Stack Application** connecting a **React Frontend** to a **Pure Java Backend Server** with **MySQL Database Connectivity via JDBC**.
+A social-media style backend built with core Java, JDBC and MySQL. Users can create posts, like posts and comment on posts. The data is stored in a MySQL database and accessed through JDBC.
 
----
+## Tech Stack
+- Java (JDK 17 or above)
+- JDBC with MySQL Connector/J (included in `lib/`)
+- MySQL 8 and MySQL Workbench
 
-## 🏗️ System Architecture:
+## Project Structure
 ```text
-  [ React Website ]        <--->      [ Java Server ]       <--->   [ MySQL Database ]
-(Browser: localhost:3000)        (Port 8080: ThoughtSphereServer)      (JDBC Connector)
+src/DBConnection.java        JDBC driver loading and connection
+src/ThoughtSphereApp.java    Console menu application
+src/ThoughtSphereServer.java Simple Java HTTP server (port 8080)
+database.sql                 Database schema and sample data
+lib/                         MySQL JDBC driver jar
+docs/screenshots/            Test evidence screenshots
 ```
 
----
+## Database Design
+Database: `thoughtsphere_db`
 
-## 🚀 How to Run the Full-Stack Application:
+| Table | Purpose | Key points |
+|---|---|---|
+| users | stores users | PK `user_id`, `username` is UNIQUE |
+| posts | stores posts | FK `user_id` references users |
+| likes | stores likes | UNIQUE (post_id, user_id) stops duplicate likes |
+| comments | stores comments | FKs to posts and users |
 
-### 1. Start the Java Backend Server (Port 8080)
-Open a terminal inside `thoughtsphere-java-jdbc` and run:
+Foreign keys use `ON DELETE CASCADE`.
+
+## Setup
+1. Install MySQL and MySQL Workbench.
+2. Open `database.sql` in Workbench and run it once.
+3. Open `src/DBConnection.java` and set your own MySQL password in `PASSWORD`.
+4. Make sure `lib/mysql-connector-j-26.10.0.jar` is present.
+
+## How to Run
+Open a terminal in the project folder:
 ```bash
-cd C:\Users\Garv\.gemini\antigravity\scratch\thoughtsphere-java-jdbc
-javac src/*.java
-java -cp "src;." ThoughtSphereServer
+javac -d bin src\*.java
+java -cp "bin;lib\*" ThoughtSphereApp
 ```
-*(Or simply double-click `run.bat` and press `1`!)*
+You should see: `Connected to MySQL Database via JDBC!`
 
-You will see:
-```text
-==================================================
- 🚀 THOUGHTSPHERE JAVA BACKEND SERVER RUNNING!   
-==================================================
- URL: http://localhost:8080/api/posts
- Ready to communicate with React Frontend!
-```
+## Features Done
+- View feed (JOIN query with like counts)
+- Create post (PreparedStatement INSERT)
+- Like a post (duplicate like blocked by UNIQUE key)
+- Comment on a post
+- Register user
+- Input validation for menu, post ID and empty text
 
----
+## Pending Work
+- Save likes and comments from the HTTP server to MySQL
+- Update and Delete operations
+- User and Post classes, custom exception
 
-### 2. Start the React Frontend (Port 3000)
-In another terminal, run your React app:
-```bash
-cd C:\Users\Garv\.gemini\antigravity\scratch\instagram-react-app
-npm run dev
-```
-
-Open **`http://localhost:3000`** in your browser!  
-You will see: **`🟢 Java Backend Active (Port 8080)`** in the right sidebar!
-
----
-
-## 🎯 How the Integration Works:
-* **Posts**: When you click **Share Post** in React, it sends a `POST` request to `http://localhost:8080/api/posts`.
-* **Java Server**: Receives the request and executes an SQL `INSERT` statement into MySQL using JDBC `PreparedStatement`.
-* **Likes & Comments**: Synced in real-time between React and Java.
+## Test Evidence
+Screenshots are in `docs/screenshots/`.
