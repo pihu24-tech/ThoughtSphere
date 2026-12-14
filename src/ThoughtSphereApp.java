@@ -74,9 +74,10 @@ public class ThoughtSphereApp {
             System.out.println("4. Add a Comment to a Post");
             System.out.println("5. Register New User");
             System.out.println("6. Switch Logged-in User");
+            System.out.println("8. Edit My Post Caption");
+            System.out.println("9. Delete My Post");
             System.out.println("7. Exit");
-            System.out.print(">> Choose an option (1-7): ");
-
+            System.out.print(">> Choose an option (1-9): ");
             int choice = -1;
             try {
                 choice = Integer.parseInt(scanner.nextLine().trim());
@@ -92,12 +93,14 @@ public class ThoughtSphereApp {
                 case 4: addComment(); break;
                 case 5: registerUser(); break;
                 case 6: switchUser(); break;
+                case 8: editPost(); break;
+                case 9: deletePost(); break;
                 case 7:
                     running = false;
                     System.out.println("\nThank you for using ThoughtSphere Java Console App!");
                     break;
                 default:
-                    System.out.println("[!] Invalid choice! Please select 1 to 7.");
+                    System.out.println("[!] Invalid choice! Please select 1 to 9.");
             }
         }
     }
@@ -351,6 +354,74 @@ public class ThoughtSphereApp {
         if (!name.isEmpty()) {
             currentUsername = name;
             System.out.println("[OK] Now acting as @" + currentUsername);
+        }
+    }
+        // 8. UPDATE: edit caption of my own post
+    private static void editPost() {
+        System.out.println("\n--- EDIT MY POST ---");
+        if (!isDbConnected) {
+            System.out.println("[!] This feature needs MySQL connection.");
+            return;
+        }
+        System.out.print("Enter Post ID to edit: ");
+        int postId;
+        try {
+            postId = Integer.parseInt(scanner.nextLine().trim());
+        } catch (Exception e) {
+            System.out.println("[!] Invalid Post ID!");
+            return;
+        }
+        System.out.print("Enter new caption: ");
+        String caption = scanner.nextLine().trim();
+        if (caption.isEmpty()) {
+            System.out.println("[!] Caption cannot be empty!");
+            return;
+        }
+        String sql = "UPDATE posts SET caption = ? WHERE post_id = ? AND user_id = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, caption);
+            pstmt.setInt(2, postId);
+            pstmt.setInt(3, currentUserId);
+            int rows = pstmt.executeUpdate();
+            if (rows > 0) {
+                System.out.println("[OK] Post #" + postId + " updated!");
+            } else {
+                System.out.println("[!] Post not found, or it is not your post.");
+            }
+        } catch (SQLException e) {
+            System.out.println("[ERROR] " + e.getMessage());
+        }
+    }
+
+    // 9. DELETE: remove my own post
+    private static void deletePost() {
+        System.out.println("\n--- DELETE MY POST ---");
+        if (!isDbConnected) {
+            System.out.println("[!] This feature needs MySQL connection.");
+            return;
+        }
+        System.out.print("Enter Post ID to delete: ");
+        int postId;
+        try {
+            postId = Integer.parseInt(scanner.nextLine().trim());
+        } catch (Exception e) {
+            System.out.println("[!] Invalid Post ID!");
+            return;
+        }
+        String sql = "DELETE FROM posts WHERE post_id = ? AND user_id = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, postId);
+            pstmt.setInt(2, currentUserId);
+            int rows = pstmt.executeUpdate();
+            if (rows > 0) {
+                System.out.println("[OK] Post #" + postId + " deleted!");
+            } else {
+                System.out.println("[!] Post not found, or it is not your post.");
+            }
+        } catch (SQLException e) {
+            System.out.println("[ERROR] " + e.getMessage());
         }
     }
 }
